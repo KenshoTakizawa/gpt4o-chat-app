@@ -1,0 +1,53 @@
+version: '3.8'
+
+services:
+  # フロントエンド開発サーバー
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    environment:
+      - NODE_ENV=development
+      - REACT_APP_API_URL=http://localhost:3001
+    depends_on:
+      - backend
+    networks:
+      - chat-app-network
+
+  # バックエンドAPIサーバー
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.dev
+    ports:
+      - "3001:3001"
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+      - ./data:/app/data
+    environment:
+      - NODE_ENV=development
+      - DATABASE_TYPE=sqlite
+      - DATABASE_PATH=/app/data/chat.db
+      - PORT=3001
+    env_file:
+      - .env
+    networks:
+      - chat-app-network
+
+  # SQLiteデータベース（データボリュームのみ）
+  # SQLiteはファイルベースなので、別途サービスは不要
+  # dataディレクトリをボリュームマウントで管理
+
+networks:
+  chat-app-network:
+    driver: bridge
+
+volumes:
+  chat-data:
+    driver: local
